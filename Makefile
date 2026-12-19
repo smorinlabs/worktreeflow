@@ -1,4 +1,4 @@
-.PHONY: test lint format typecheck coverage build clean help completions-bash completions-zsh completions-fish version bump-patch bump-minor bump-major release ci-deps lefthook-install lefthook-run install-local install-pypi update-pypi uninstall
+.PHONY: test lint format typecheck coverage audit check build clean help completions-bash completions-zsh completions-fish version bump-patch bump-minor bump-major release ci-deps lefthook-install lefthook-run install-local install-pypi update-pypi uninstall
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -18,7 +18,12 @@ typecheck: ## Run type checking
 	uv run ty check src/worktreeflow/
 
 coverage: ## Run tests with coverage report
-	uv run pytest tests/ --cov=worktreeflow --cov-report=term-missing --cov-fail-under=35
+	uv run pytest tests/ --cov=worktreeflow --cov-report=term-missing --cov-fail-under=35 -v --tb=short
+
+audit: ## Run dependency vulnerability audit (pip-audit)
+	uv export --no-emit-project --format requirements.txt | uv run pip-audit --disable-pip --require-hashes -r /dev/stdin
+
+check: lint typecheck coverage audit ## Run all quality, test, coverage, and audit checks
 
 build: ## Build the package
 	uv build
