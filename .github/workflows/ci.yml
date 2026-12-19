@@ -24,16 +24,19 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
 
+      - name: Setup just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+
       - name: Install dependencies
         run: uv sync --group dev
 
       - name: Run tests
         if: matrix.python-version != '3.12'
-        run: uv run pytest tests/ -v --tb=short
+        run: just test
 
       - name: Run tests with coverage
         if: matrix.python-version == '3.12'
-        run: uv run pytest tests/ --cov=worktreeflow --cov-report=term-missing --cov-fail-under=35 -v --tb=short
+        run: just coverage
 
   lint:
     runs-on: ubuntu-latest
@@ -48,17 +51,17 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
 
+      - name: Setup just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+
       - name: Install dependencies
         run: uv sync --group dev
 
-      - name: Run ruff check
-        run: uv run ruff check src/ tests/
-
-      - name: Run ruff format check
-        run: uv run ruff format --check src/ tests/
+      - name: Run lint checks
+        run: just lint
 
       - name: Run pip-audit
-        run: uv export --no-hashes --format requirements.txt | uv run pip-audit -r /dev/stdin
+        run: just audit
 
   typecheck:
     runs-on: ubuntu-latest
@@ -73,8 +76,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
 
+      - name: Setup just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+
       - name: Install dependencies
         run: uv sync --group dev
 
       - name: Run ty
-        run: uv run ty check src/worktreeflow/
+        run: just typecheck
